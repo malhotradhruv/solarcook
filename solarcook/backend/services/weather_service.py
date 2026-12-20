@@ -283,12 +283,18 @@ async def get_weather_feasibility(
     """
     # Placeholder date string for initial cache lookup if target_date is not passed yet
     initial_date_str = target_date.isoformat() if target_date else "today"
+    if target_date is not None:
+        days_ahead = (target_date - datetime.date.today()).days
+        req_forecast_days = max(7, min(14, days_ahead + 2))
+    else:
+        req_forecast_days = 2
 
     raw_data = await fetch_open_meteo_forecast(
         latitude=latitude,
         longitude=longitude,
         target_date_str=initial_date_str,
         client=client,
+        forecast_days=req_forecast_days,
     )
 
     hourly_data = raw_data.get("hourly", {})
