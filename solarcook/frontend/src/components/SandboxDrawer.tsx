@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Sliders } from 'lucide-react';
+import { Button } from './Button';
 import { ThermalSandboxResponse } from '../types/solarcook';
 
 interface SandboxDrawerProps {
@@ -84,6 +85,7 @@ export function SandboxDrawer({
 
           {/* Drawer Panel */}
           <motion.div
+            data-surface="dark"
             initial={{ x: '100%' }}
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
@@ -99,21 +101,23 @@ export function SandboxDrawer({
                   <p className="text-xs text-ash font-sans">Silva et al. (2025) Forward Transient Solver</p>
                 </div>
               </div>
-              <button
+              <Button
+                variant="icon"
+                surface="dark"
+                className="sc-btn--quiet"
                 onClick={onClose}
                 aria-label="Close Sandbox Drawer"
-                className="p-2 text-ash hover:text-linen hover:bg-[#1D1B18] rounded-full transition-colors cursor-pointer"
               >
-                <X className="w-5 h-5" />
-              </button>
+                <X className="w-4 h-4" />
+              </Button>
             </div>
 
             <div className="p-6 space-y-6 flex-1">
               {/* Formula Card */}
               <div className="p-4 bg-[#1D1B18] border border-[#2D2A26] rounded-sm space-y-2">
-                <div className="text-[11px] font-mono uppercase tracking-wider text-ash flex items-center justify-between">
-                  <span>First Law Conversion Formula</span>
-                  <span className="text-terracotta font-semibold">ISO 22153</span>
+                <div className="text-xs font-sans text-ash flex items-center justify-between">
+                  <span>First law conversion formula</span>
+                  <span className="font-mono text-terracotta font-medium">ISO 22153</span>
                 </div>
                 <div className="font-mono text-sm py-2 px-3 bg-[#141311] border border-[#2D2A26] rounded-sm text-center tracking-wide text-linen">
                   η = (m · Cₚ · ΔT) / (A₀ · t · I)
@@ -125,8 +129,8 @@ export function SandboxDrawer({
 
               {/* 4 Precision Custom Sliders */}
               <div className="space-y-5">
-                <h4 className="text-xs font-mono uppercase tracking-wider text-ash border-b border-[#2D2A26] pb-2">
-                  Experimental Parameters
+                <h4 className="text-xs font-sans font-medium text-ash border-b border-[#2D2A26] pb-2">
+                  Experimental parameters
                 </h4>
 
                 {/* 1. Food Mass m */}
@@ -224,7 +228,7 @@ export function SandboxDrawer({
 
               {/* Calculated Results */}
               <div className="pt-2 border-t border-[#2D2A26] space-y-3">
-                <h4 className="text-xs font-mono uppercase tracking-wider text-ash">Instantaneous Solved Outputs</h4>
+                <h4 className="text-xs font-sans font-medium text-ash">Instantaneous solved outputs</h4>
                 <div className="grid grid-cols-2 gap-3 text-center">
                   <div className="p-3 bg-[#1D1B18] border border-[#2D2A26] rounded-sm">
                     <div className="text-[11px] font-sans text-ash">Efficiency η</div>
@@ -302,12 +306,9 @@ export function SandboxDrawer({
 
             {/* Footer */}
             <div className="p-4 border-t border-[#2D2A26] bg-[#1D1B18] text-center">
-              <button
-                onClick={onClose}
-                className="w-full py-2.5 px-4 bg-[#C84B1F] hover:bg-[#B53F16] text-white font-sans text-sm font-medium rounded-sm transition-colors cursor-pointer"
-              >
-                Apply Parameters to Simulation
-              </button>
+              <Button variant="primary" size="md" surface="dark" fullWidth onClick={onClose}>
+                Apply parameters
+              </Button>
             </div>
           </motion.div>
         </>
