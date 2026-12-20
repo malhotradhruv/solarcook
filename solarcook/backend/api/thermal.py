@@ -46,6 +46,10 @@ async def simulate_thermal_performance(
         le=5.0,
         description="Mass of food/water load [kg] (defaults to preset mass)",
     ),
+    target_date: Optional[datetime.date] = Query(
+        default=None,
+        description="Target simulation calendar date (YYYY-MM-DD). Defaults to forecast local today.",
+    ),
     insulation_thickness_cm: float = Query(
         default=5.0,
         ge=1.0,
@@ -117,6 +121,7 @@ async def simulate_thermal_performance(
             latitude=latitude,
             longitude=longitude,
             location_name=loc_name,
+            target_date=target_date,
             simulate_cloud_drop=False,
         )
 
