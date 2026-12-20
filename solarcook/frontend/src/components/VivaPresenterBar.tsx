@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronLeft, ChevronRight, X, GraduationCap, CheckCircle } from 'lucide-react';
+import { ChevronLeft, ChevronRight, X, GraduationCap } from 'lucide-react';
+import { Button } from './Button';
 
 interface VivaPresenterBarProps {
   isActive: boolean;
@@ -118,6 +119,7 @@ export function VivaPresenterBar({
     <AnimatePresence>
       {isActive && (
         <motion.aside
+          data-surface="dark"
           aria-label="Viva Examination Presenter Strip"
           initial={{ y: '100%', opacity: 0 }}
           animate={{ y: 0, opacity: 1, transition: { type: 'spring', damping: 28, stiffness: 320 } }}
@@ -132,22 +134,20 @@ export function VivaPresenterBar({
                 <span>VIVA CHOREOGRAPHY</span>
               </div>
 
-              {/* 5 Step Pills */}
+              {/* 5 Step Controls */}
               <div className="flex items-center gap-1">
                 {VIVA_STEPS.map((s) => (
-                  <button
+                  <Button
                     key={s.step}
+                    variant="step"
+                    surface="dark"
+                    selected={activeStep === s.step}
+                    complete={activeStep > s.step}
+                    aria-pressed={activeStep === s.step}
                     onClick={() => handleStepClick(s.step)}
-                    className={`px-2 py-0.5 text-[11px] font-mono rounded-sm transition-colors ${
-                      activeStep === s.step
-                        ? 'bg-[#FAF8F4] text-[#141311] font-semibold'
-                        : activeStep > s.step
-                        ? 'bg-[#1D1B18] text-emerald-dark'
-                        : 'bg-[#1D1B18] text-ash hover:text-linen'
-                    }`}
                   >
                     0{s.step}
-                  </button>
+                  </Button>
                 ))}
               </div>
             </div>
@@ -167,29 +167,33 @@ export function VivaPresenterBar({
 
             {/* Right: Controls & dismiss */}
             <div className="flex items-center gap-2">
-              <button
+              <Button
+                variant="icon"
+                surface="dark"
                 onClick={handlePrev}
                 disabled={activeStep === 1}
                 aria-label="Previous Viva Step"
-                className="p-1.5 text-ash hover:text-linen disabled:opacity-30 disabled:pointer-events-none rounded-sm bg-[#1D1B18] border border-[#2D2A26]"
               >
                 <ChevronLeft className="w-4 h-4" />
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="icon"
+                surface="dark"
                 onClick={handleNext}
                 disabled={activeStep === VIVA_STEPS.length}
                 aria-label="Next Viva Step"
-                className="p-1.5 text-ash hover:text-linen disabled:opacity-30 disabled:pointer-events-none rounded-sm bg-[#1D1B18] border border-[#2D2A26]"
               >
                 <ChevronRight className="w-4 h-4" />
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="icon"
+                surface="dark"
+                className="sc-btn--quiet ml-1"
                 onClick={onToggle}
                 aria-label="Exit Viva Mode"
-                className="ml-2 p-1.5 text-ash hover:text-linen rounded-sm hover:bg-[#1D1B18]"
               >
                 <X className="w-4 h-4" />
-              </button>
+              </Button>
             </div>
           </div>
         </motion.aside>
