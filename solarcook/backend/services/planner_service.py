@@ -151,26 +151,26 @@ async def get_weekly_cooking_outlook(
         peak_irr = max(irr_list)
         mean_wind = sum(wnd_list) / len(wnd_list)
 
-        # Classify daily feasibility from hourly points
+        # Classify daily feasibility using the exact same rule as weather_service
         go_hours = 0
-        no_go_hours = 0
+        caution_hours = 0
         for h_irr, h_cld, h_tmp, h_wnd in zip(irr_list, cld_list, tmp_list, wnd_list):
             st, _, _, _ = classify_hour_feasibility(h_irr, h_cld, h_tmp, h_wnd)
             if st == "GO":
                 go_hours += 1
-            elif st == "NO-GO":
-                no_go_hours += 1
+            elif st == "CAUTION":
+                caution_hours += 1
 
         overall_status: Literal["GO", "CAUTION", "NO-GO"]
-        if no_go_hours >= 5 or peak_irr < 300.0:
-            overall_status = "NO-GO"
-        elif go_hours >= 4 and peak_irr >= 500.0:
+        if go_hours >= 4:
             overall_status = "GO"
             optimal_go_days += 1
             total_cookable_days += 1
-        else:
+        elif (go_hours + caution_hours) >= 2:
             overall_status = "CAUTION"
             total_cookable_days += 1
+        else:
+            overall_status = "NO-GO"
 
         # Run lumped-capacitance thermal solver (rice as baseline benchmark)
         hourly_series, _, summary_metrics, _ = run_transient_thermal_simulation(
@@ -301,19 +301,19 @@ async def _simulate_single_city(
         tmp_9.append(tmp_9[-1] if tmp_9 else 25.0)
         wnd_9.append(wnd_9[-1] if wnd_9 else 2.0)
 
-    # Classify overall status
+    # Classify overall status using the exact same rule as weather_service
     go_h = sum(1 for i, c, t, w in zip(irr_9, cld_9, tmp_9, wnd_9) if classify_hour_feasibility(i, c, t, w)[0] == "GO")
-    no_go_h = sum(1 for i, c, t, w in zip(irr_9, cld_9, tmp_9, wnd_9) if classify_hour_feasibility(i, c, t, w)[0] == "NO-GO")
+    caution_h = sum(1 for i, c, t, w in zip(irr_9, cld_9, tmp_9, wnd_9) if classify_hour_feasibility(i, c, t, w)[0] == "CAUTION")
     peak_irr = max(irr_9)
     mean_wind = sum(wnd_9) / len(wnd_9)
 
     overall_status: Literal["GO", "CAUTION", "NO-GO"]
-    if no_go_h >= 5 or peak_irr < 300.0:
-        overall_status = "NO-GO"
-    elif go_h >= 4 and peak_irr >= 500.0:
+    if go_h >= 4:
         overall_status = "GO"
-    else:
+    elif (go_h + caution_h) >= 2:
         overall_status = "CAUTION"
+    else:
+        overall_status = "NO-GO"
 
     # Run lumped-capacitance simulation
     hourly_series, _, summary_metrics, meal_sched = run_transient_thermal_simulation(
