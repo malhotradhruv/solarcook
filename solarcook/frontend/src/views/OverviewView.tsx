@@ -1,8 +1,8 @@
 import React, { useRef, useEffect, useState } from 'react';
-import { NavLink } from 'react-router-dom';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { StudioOvenCanvas } from '../components/StudioOvenCanvas';
+import { Button, ButtonLink } from '../components/Button';
 import soundEngine from '../utils/soundEngine';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -16,30 +16,24 @@ export function OverviewView({ tiltDeg = 15.0, peakTempC = 180.0 }: OverviewView
   const containerRef = useRef<HTMLDivElement | null>(null);
   const scrollSectionRef = useRef<HTMLDivElement | null>(null);
   const [activeStep, setActiveStep] = useState(1);
-  const [scrollDissectionProgress, setScrollDissectionProgress] = useState(0);
 
   useEffect(() => {
     const ctx = gsap.context(() => {
-      const isMobile = window.innerWidth < 768;
-      if (isMobile || !scrollSectionRef.current) return;
+      const mm = gsap.matchMedia();
 
-      ScrollTrigger.create({
-        trigger: scrollSectionRef.current,
-        start: 'top top',
-        end: '+=180%',
-        pin: true,
-        scrub: 0.8,
-        onUpdate: (self) => {
-          const p = self.progress;
-          setScrollDissectionProgress(p);
-          if (p < 0.33) {
-            setActiveStep(1);
-          } else if (p < 0.66) {
-            setActiveStep(2);
-          } else {
-            setActiveStep(3);
-          }
-        },
+      mm.add('(min-width: 768px)', () => {
+        if (!scrollSectionRef.current) return;
+
+        ScrollTrigger.create({
+          trigger: scrollSectionRef.current,
+          start: 'top top',
+          end: 'bottom bottom',
+          onUpdate: (self) => {
+            const p = self.progress;
+            const nextStep = p < 0.33 ? 1 : p < 0.66 ? 2 : 3;
+            setActiveStep((prev) => (prev === nextStep ? prev : nextStep));
+          },
+        });
       });
     }, containerRef);
 
@@ -47,45 +41,42 @@ export function OverviewView({ tiltDeg = 15.0, peakTempC = 180.0 }: OverviewView
   }, []);
 
   return (
-    <div ref={containerRef} className="w-full bg-[#F5F2EB] text-[#171614] overflow-x-hidden">
-      {/* 1. Hero Stage (100vh, 12-Col Editorial Composition) */}
-      <section className="min-h-screen pt-[80px] pb-12 flex flex-col justify-between max-w-[1380px] mx-auto px-4 sm:px-8">
+    <div ref={containerRef} className="w-full bg-[#F5F2EB] text-[#171614] overflow-x-clip">
+      {/* 1. Hero Stage (100dvh, 12-Col Editorial Composition) */}
+      <section className="min-h-[100dvh] pt-[72px] pb-8 flex flex-col justify-between max-w-[1380px] mx-auto px-4 sm:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center flex-1 my-auto">
           {/* Left 5 Columns */}
-          <div className="lg:col-span-5 space-y-6 pt-4 lg:pt-0">
-            <div className="text-[11px] font-mono uppercase tracking-[0.12em] text-[#5B574F] font-semibold">
-              Solar Thermal Engineering · Silva et al. (2025)
-            </div>
-
-            <h1 className="font-serif text-[clamp(2.75rem,5.5vw,5.5rem)] leading-[1.02] tracking-[-0.02em] text-[#171614]">
-              Predictable <span className="italic text-terracotta">180°C</span> cooking, powered solely by daylight.
+          <div className="lg:col-span-5 space-y-5 pt-4 lg:pt-0">
+            <h1 className="font-serif text-[clamp(2.4rem,4.2vw,3.9rem)] leading-[1.06] tracking-[-0.025em] text-[#171614] font-normal max-w-[14ch]">
+              Predictable 180°C cooking, powered solely by daylight.
             </h1>
 
-            <p className="font-sans text-base sm:text-lg text-[#5B574F] max-w-md leading-relaxed">
-              Turning real-time meteorology and sensible steel heat storage into smoke-free cooking windows for
-              biomass-dependent households.
+            <p className="font-sans text-base text-[#5B574F] max-w-md leading-relaxed">
+              Real-time meteorology and sensible steel heat storage turned into smoke-free cooking windows.
             </p>
 
-            <div className="flex flex-wrap items-center gap-4 pt-2">
-              <NavLink
+            <div className="flex flex-wrap items-center gap-3 pt-1">
+              <ButtonLink
                 to="/observatory"
+                variant="primary"
+                size="md"
                 onClick={() => soundEngine.playClick()}
-                className="px-6 py-3 bg-[#C84B1F] hover:bg-[#B53F16] text-white rounded-full font-sans text-sm font-medium transition-all shadow-sm hover:shadow"
               >
-                Open Observatory →
-              </NavLink>
-              <NavLink
+                Open Observatory
+              </ButtonLink>
+              <ButtonLink
                 to="/thermal"
+                variant="secondary"
+                size="md"
                 onClick={() => soundEngine.playClick()}
-                className="px-5 py-3 text-sm font-sans font-medium text-[#5B574F] hover:text-[#171614] transition-colors"
               >
                 Explore Thermal Lab
-              </NavLink>
+              </ButtonLink>
             </div>
           </div>
 
           {/* Right 7 Columns (Frameless Studio 3D Stage) */}
-          <div className="lg:col-span-7 h-[380px] sm:h-[480px] lg:h-[580px] w-full">
+          <div className="lg:col-span-7 h-[340px] sm:h-[420px] lg:h-[480px] w-full">
             <StudioOvenCanvas
               tiltDeg={tiltDeg}
               temperatureC={peakTempC}
@@ -98,21 +89,21 @@ export function OverviewView({ tiltDeg = 15.0, peakTempC = 180.0 }: OverviewView
         </div>
 
         {/* Subtle Baseline Fact Strip (Zero card borders) */}
-        <div className="border-t border-[#D8D2C5] pt-6 grid grid-cols-3 max-w-3xl">
+        <div className="border-t border-[#D8D2C5] pt-5 grid grid-cols-3 max-w-3xl">
           <div className="pr-6">
-            <div className="text-[11px] font-mono text-[#5B574F] uppercase tracking-wider">Peak Stagnation</div>
-            <div className="font-serif text-2xl sm:text-3xl text-[#171614] mt-0.5">180.0°C</div>
-            <div className="text-[11px] font-mono text-[#5B574F]/80 mt-0.5">vs 150°C baseline</div>
+            <div className="text-xs font-sans text-[#5B574F]">Peak stagnation</div>
+            <div className="font-serif text-2xl sm:text-3xl text-[#171614] mt-1 tabular-nums">180.0°C</div>
+            <div className="text-xs font-sans text-[#5B574F]/85 mt-0.5">vs 150°C baseline</div>
           </div>
           <div className="px-6 border-l border-[#D8D2C5]">
-            <div className="text-[11px] font-mono text-[#5B574F] uppercase tracking-wider">Thermal Efficiency</div>
-            <div className="font-serif text-2xl sm:text-3xl text-terracotta mt-0.5">38.0% η</div>
-            <div className="text-[11px] font-mono text-[#5B574F]/80 mt-0.5">+52% relative gain</div>
+            <div className="text-xs font-sans text-[#5B574F]">Thermal efficiency</div>
+            <div className="font-serif text-2xl sm:text-3xl text-terracotta mt-1 tabular-nums">38.0% η</div>
+            <div className="text-xs font-sans text-[#5B574F]/85 mt-0.5">+52% relative gain</div>
           </div>
           <div className="pl-6 border-l border-[#D8D2C5]">
-            <div className="text-[11px] font-mono text-[#5B574F] uppercase tracking-wider">Thermal Retention</div>
-            <div className="font-serif text-2xl sm:text-3xl text-emerald mt-0.5">3.2 Hours</div>
-            <div className="text-[11px] font-mono text-[#5B574F]/80 mt-0.5">Sustained &gt;100°C</div>
+            <div className="text-xs font-sans text-[#5B574F]">Thermal retention</div>
+            <div className="font-serif text-2xl sm:text-3xl text-emerald mt-1 tabular-nums">3.2 hours</div>
+            <div className="text-xs font-sans text-[#5B574F]/85 mt-0.5">Sustained above 100°C</div>
           </div>
         </div>
       </section>
@@ -120,16 +111,17 @@ export function OverviewView({ tiltDeg = 15.0, peakTempC = 180.0 }: OverviewView
       {/* 2. Scroll-Choreographed 3-Part Engineering Dissection */}
       <section
         ref={scrollSectionRef}
-        className="relative bg-[#EAE5DA] border-y border-[#D8D2C5] py-20 min-h-[90vh] flex items-center select-none"
+        className="relative bg-[#EAE5DA] border-y border-[#D8D2C5] md:h-[260vh] select-none"
       >
-        <div className="max-w-[1380px] mx-auto px-4 sm:px-8 w-full grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div className="py-20 md:sticky md:top-0 md:h-screen md:pt-[80px] md:pb-12 flex items-center">
+          <div className="max-w-[1380px] mx-auto px-4 sm:px-8 w-full grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           {/* Left Explanatory Margin */}
           <div className="lg:col-span-5 space-y-6">
-            <div className="flex items-center gap-2">
-              <span className="font-mono text-xs font-semibold text-terracotta">
-                PHASE 0{activeStep} OF 03
+            <div className="flex items-center gap-3">
+              <span className="font-sans text-xs font-medium text-terracotta tabular-nums">
+                Step {activeStep} of 3
               </span>
-              <span className="w-12 h-[1px] bg-[#D8D2C5]" />
+              <span className="w-10 h-[1px] bg-[#D8D2C5]" />
             </div>
 
             {activeStep === 1 && (
@@ -181,17 +173,15 @@ export function OverviewView({ tiltDeg = 15.0, peakTempC = 180.0 }: OverviewView
             {/* Interactive Step Switcher for Touch/Manual Selection */}
             <div className="flex items-center gap-2 pt-4">
               {[1, 2, 3].map((step) => (
-                <button
+                <Button
                   key={step}
+                  variant="step"
+                  selected={activeStep === step}
+                  aria-pressed={activeStep === step}
                   onClick={() => setActiveStep(step)}
-                  className={`px-3 py-1 text-xs font-mono rounded-full border transition-all ${
-                    activeStep === step
-                      ? 'border-terracotta bg-terracotta text-white font-medium'
-                      : 'border-[#D8D2C5] text-[#5B574F] bg-[#FAF8F4] hover:border-[#171614]'
-                  }`}
                 >
                   Step 0{step}
-                </button>
+                </Button>
               ))}
             </div>
           </div>
@@ -211,25 +201,7 @@ export function OverviewView({ tiltDeg = 15.0, peakTempC = 180.0 }: OverviewView
               }
             />
           </div>
-        </div>
-      </section>
-
-      {/* 3. Editorial Closing Band */}
-      <section className="py-24 border-b border-[#D8D2C5] max-w-[1380px] mx-auto px-4 sm:px-8 text-center space-y-6">
-        <h2 className="font-serif text-[clamp(2.0rem,3.8vw,3.6rem)] text-[#171614] max-w-3xl mx-auto leading-tight">
-          Over 2.6 billion people rely on polluting biomass fires. Solar thermal storage makes clean cooking reliable.
-        </h2>
-        <p className="font-sans text-base text-[#5B574F] max-w-xl mx-auto">
-          Validated in Viseu, Portugal, and calibrated for tropical latitudes in Bengaluru and New Delhi.
-        </p>
-        <div className="pt-2">
-          <NavLink
-            to="/observatory"
-            onClick={() => soundEngine.playClick()}
-            className="inline-block px-8 py-3.5 bg-[#171614] hover:bg-[#2A2825] text-white rounded-full font-sans text-sm font-medium transition-colors"
-          >
-            Launch Live Observatory →
-          </NavLink>
+          </div>
         </div>
       </section>
     </div>
