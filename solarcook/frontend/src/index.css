@@ -1,9 +1,14 @@
+/* Hallmark · component: button · genre: editorial · theme: solstice-atelier (existing) · states: 8 · contrast: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P5 H5 E5 S5 R5 V4 · weakest: V, existing buttons defaulted to generic rounded-full pills with transition-all; replaced with crisp 2px architectural instrument buttons with hairline edges and 8 explicit states */
+@import './components/button.css';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 :root {
   color-scheme: light dark;
+  /* Existing Solstice Atelier aliases */
   --bg-limestone: #F5F2EB;
   --ink-obsidian: #171614;
   --bg-charcoal: #141311;
@@ -11,9 +16,62 @@
   --terracotta: #C84B1F;
   --hairline-mineral: #D8D2C5;
   --hairline-mineral-dark: #2D2A26;
+
+  /* Hallmark role tokens (Solstice Atelier, OKLCH) */
+  --color-paper: oklch(95.9% 0.011 85);
+  --color-paper-2: oklch(92.2% 0.015 84);
+  --color-paper-3: oklch(98.1% 0.008 86);
+  --color-ink: oklch(19.9% 0.006 82);
+  --color-ink-hover: oklch(26.5% 0.008 82);
+  --color-ink-active: oklch(15.5% 0.005 82);
+  --color-ink-2: oklch(45.6% 0.013 80);
+  --color-rule: oklch(86.6% 0.018 84);
+  --color-rule-strong: oklch(68.2% 0.016 82);
+
+  --color-paper-dark: oklch(18.6% 0.006 80);
+  --color-paper-dark-2: oklch(22.6% 0.007 80);
+  --color-paper-dark-3: oklch(27.2% 0.008 80);
+  --color-ink-dark: oklch(95.2% 0.010 85);
+  --color-ink-dark-2: oklch(67.2% 0.013 82);
+  --color-rule-dark: oklch(29.0% 0.010 78);
+  --color-rule-dark-strong: oklch(48.5% 0.012 80);
+
+  --color-accent: oklch(54.2% 0.174 37.5);
+  --color-accent-hover: oklch(48.8% 0.168 37.0);
+  --color-accent-active: oklch(43.2% 0.158 36.5);
+  --color-accent-subtle: oklch(54.2% 0.174 37.5 / 0.08);
+  --color-accent-ink: oklch(98.2% 0.007 85);
+  --color-focus: oklch(56.0% 0.195 37.5);
+
+  --color-error: oklch(49.2% 0.168 28.0);
+  --color-error-subtle: oklch(49.2% 0.168 28.0 / 0.10);
+  --color-error-dark: oklch(65.5% 0.175 26.5);
+  --color-success: oklch(47.4% 0.095 162.5);
+  --color-success-subtle: oklch(47.4% 0.095 162.5 / 0.10);
+  --color-success-dark: oklch(66.5% 0.115 162.0);
+
+  --font-body: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+  --font-display: 'Newsreader', Georgia, serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+
+  --radius-btn: 2px;
+  --space-3xs: 2px;
+  --space-2xs: 4px;
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --dur-micro: 120ms;
+  --dur-short: 220ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.45, 0, 0.55, 1);
 }
 
 /* Lenis Smooth Scroll Configuration */
+html {
+  overflow-x: clip;
+}
+
 html.lenis, html.lenis body {
   height: auto;
 }
@@ -37,12 +95,23 @@ html.lenis, html.lenis body {
 /* Base Body Styling */
 body {
   margin: 0;
-  font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: var(--font-body);
   background-color: var(--bg-limestone);
   color: var(--ink-obsidian);
-  overflow-x: hidden;
+  overflow-x: clip;
+  font-synthesis: none;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+h1, h2, h3, h4 {
+  text-wrap: balance;
+  overflow-wrap: break-word;
+  min-width: 0;
+}
+
+p {
+  text-wrap: pretty;
 }
 
 /* Tabular figures for strict engineering telemetry */
@@ -72,5 +141,5 @@ body {
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #A8A295;
+  background: var(--color-rule-strong);
 }
