@@ -43,55 +43,30 @@ All constants live in `solarcook/backend/constants.py` as the single source of t
 
 ```text
 solarcook/
-├── render.yaml                         # Render deployment blueprint
-├── docs/                               # Design audit & demo/viva scripts
-├── scripts/                            # Verification & helper scripts
+├── render.yaml                 # Render deployment blueprint
+├── docs/                       # Audit notes & demo scripts
+├── scripts/                    # Verification scripts
 └── solarcook/
-    ├── backend/
-    │   ├── main.py                     # FastAPI entrypoint & CORS config
-    │   ├── constants.py                # Validated physical constants & presets
-    │   ├── database.py                 # SQLite WAL manager & seeding
-    │   ├── requirements.txt            # Python dependencies
-    │   ├── Dockerfile                  # Production container
-    │   ├── api/
-    │   │   ├── weather.py              # Preset cities & hourly feasibility
-    │   │   ├── thermal.py              # Transient simulation, sandbox & benchmarks
-    │   │   ├── planner.py              # 7-day forecast & 3-city comparison
-    │   │   ├── impact.py               # Meal CRUD & community projections
-    │   │   └── export.py               # Vector PDF dossier & CSV export
-    │   ├── schemas/                    # Pydantic v2 request/response models
-    │   ├── services/                   # Weather, thermal, planner, impact & report logic
-    │   └── tests/                      # 59 Pytest unit & integration tests
-    └── frontend/
-        ├── index.html                  # App shell & Google Fonts
-        ├── vite.config.js              # Dev server & /api proxy (localhost:8000)
-        ├── tailwind.config.js          # Palette & typography tokens
-        ├── vercel.json                 # SPA routing & security headers
-        ├── .env.example                # Environment variable template
+    ├── backend/                # FastAPI API & thermal modeling engine
+    │   ├── main.py             # Entrypoint & CORS config
+    │   ├── constants.py        # Physical & experimental constants
+    │   ├── database.py         # SQLite WAL manager (meals.db)
+    │   ├── api/                # REST routers (weather, thermal, planner, impact, export)
+    │   ├── schemas/            # Pydantic v2 models
+    │   ├── services/           # Business logic & physics solvers
+    │   └── tests/              # Pytest suite (59 tests)
+    └── frontend/               # React + Vite + Tailwind web app
+        ├── vite.config.js      # Dev server & /api proxy
+        ├── .env.example        # Environment variable template
         └── src/
-            ├── App.jsx                 # Routing, Lenis scroll & global state
-            ├── index.css               # Design tokens & base styles
-            ├── api/client.js           # Axios API client
-            ├── hooks/                  # useSolarCookData, useLenis
-            ├── types/solarcook.ts      # TypeScript interfaces mirroring backend schemas
-            ├── utils/                  # Solar geometry, audio telemetry, offline cache
-            ├── shaders/                # GLSL shaders for thermal steel & atmosphere
-            ├── components/
-            │   ├── Button.tsx          # Architectural button & link primitives
-            │   ├── button.css          # 8-state light/dark button styles
-            │   ├── Button.preview.tsx  # Standalone 8-state button preview
-            │   ├── TopBar.tsx          # Navigation bar with back control
-            │   ├── ContextSheet.tsx    # Location, custom coordinates & dish dialog
-            │   ├── SandboxDrawer.tsx   # Live First-Law parameter drawer
-            │   ├── StudioOvenCanvas.tsx# Interactive 3D solar box cooker
-            │   ├── ThermalCurveCanvas.tsx # High-DPI dual-oven canvas plotter
-            │   ├── VivaPresenterBar.tsx# Alt+V guided presenter strip
-            │   └── Preloader.tsx       # Initial boot transition
-            └── views/
-                ├── OverviewView.tsx    # Landing hero & 3-step dissection
-                ├── ObservatoryView.tsx # Live weather, tilt & meal scheduler
-                ├── ThermalLabView.tsx  # Transient curve & benchmark strip
-                └── ImpactView.tsx      # Environmental ledger & scaling studio
+            ├── App.jsx         # Routes & global app shell
+            ├── api/            # Axios client
+            ├── components/     # Reusable UI, 3D oven & drawers
+            ├── views/          # Overview, Observatory, Thermal Lab, Impact
+            ├── hooks/          # Data & scroll hooks
+            ├── shaders/        # GLSL shaders
+            ├── types/          # TypeScript API types
+            └── utils/          # Solar geometry, audio & offline cache
 ```
 
 ---
