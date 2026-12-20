@@ -52,6 +52,7 @@ export async function getThermalSimulation({
   lat,
   lon,
   location_name,
+  target_date,
   dish_id = 'rice',
   food_mass_kg,
   insulation_thickness_cm = 5.0,
@@ -67,6 +68,7 @@ export async function getThermalSimulation({
     use_reference_benchmark_profile,
   };
   if (food_mass_kg != null) params.food_mass_kg = food_mass_kg;
+  if (target_date) params.target_date = target_date;
 
   if (lat != null && lon != null) {
     params.lat = lat;
