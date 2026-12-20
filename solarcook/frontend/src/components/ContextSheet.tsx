@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, MapPin, Utensils, CloudRain, CheckCircle2 } from 'lucide-react';
+import { Button } from './Button';
 
 interface ContextSheetProps {
   isOpen: boolean;
@@ -46,6 +47,18 @@ export function ContextSheet({
   const [customLat, setCustomLat] = useState(customCoords ? String(customCoords.lat) : '12.97');
   const [customLon, setCustomLon] = useState(customCoords ? String(customCoords.lon) : '77.59');
   const [customName, setCustomName] = useState(customCoords ? customCoords.name : 'Custom Station');
+  const [coordError, setCoordError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (isOpen) {
+      setCoordError(null);
+      if (customCoords) {
+        setCustomLat(String(customCoords.lat));
+        setCustomLon(String(customCoords.lon));
+        setCustomName(customCoords.name);
+      }
+    }
+  }, [isOpen, customCoords]);
 
   // Close on Escape
   useEffect(() => {
@@ -60,10 +73,21 @@ export function ContextSheet({
     e.preventDefault();
     const lat = parseFloat(customLat);
     const lon = parseFloat(customLon);
-    if (!isNaN(lat) && !isNaN(lon)) {
-      setCustomCoords({ lat, lon, name: customName || `Station (${lat.toFixed(2)}°, ${lon.toFixed(2)}°)` });
-      onClose();
+    if (isNaN(lat) || lat < -90 || lat > 90) {
+      setCoordError('Latitude must be between -90° and 90°.');
+      return;
     }
+    if (isNaN(lon) || lon < -180 || lon > 180) {
+      setCoordError('Longitude must be between -180° and 180°.');
+      return;
+    }
+    setCoordError(null);
+    setCustomCoords({
+      lat,
+      lon,
+      name: customName.trim() || `Station (${lat.toFixed(2)}°, ${lon.toFixed(2)}°)`,
+    });
+    onClose();
   };
 
   const handleSelectPreset = (cityId: string) => {
@@ -99,19 +123,20 @@ export function ContextSheet({
                 <h3 className="font-serif text-xl text-[#171614]">Location & Culinary Context</h3>
                 <p className="text-xs font-sans text-[#5B574F]">Configure geographical coordinates & thermal target load</p>
               </div>
-              <button
+              <Button
+                variant="icon"
+                className="sc-btn--quiet"
                 onClick={onClose}
                 aria-label="Close Context Dialog"
-                className="p-1 text-[#5B574F] hover:text-[#171614] hover:bg-[#EAE5DA] rounded-full transition-colors"
               >
-                <X className="w-5 h-5" />
-              </button>
+                <X className="w-4 h-4" />
+              </Button>
             </div>
 
             {/* Geographical City Preset Selector */}
             <div className="space-y-2">
-              <label className="text-xs font-mono uppercase tracking-wider text-[#5B574F] flex items-center gap-1.5">
-                <MapPin className="w-3.5 h-3.5 text-terracotta" /> Reference Site
+              <label className="text-xs font-sans font-medium text-[#5B574F] flex items-center gap-1.5">
+                <MapPin className="w-3.5 h-3.5 text-terracotta" /> Reference site
               </label>
               <div className="grid grid-cols-3 gap-2">
                 {[
@@ -121,39 +146,58 @@ export function ContextSheet({
                 ].map((c) => {
                   const isActive = !customCoords && selectedCity.toLowerCase() === c.id;
                   return (
-                    <button
+                    <Button
                       key={c.id}
+                      variant="tile"
+                      selected={isActive}
+                      aria-pressed={isActive}
                       onClick={() => handleSelectPreset(c.id)}
-                      className={`py-2 px-3 text-left border rounded-sm transition-all ${
-                        isActive
-                          ? 'border-terracotta bg-terracotta-subtle text-terracotta font-medium shadow-sm'
-                          : 'border-[#D8D2C5] bg-[#FAF8F4] hover:bg-[#EAE5DA] text-[#171614]'
-                      }`}
+                      className="gap-0.5"
                     >
-                      <div className="text-xs font-sans">{c.label}</div>
-                      <div className="text-[10px] font-mono opacity-70">{c.sub}</div>
-                    </button>
+                      <div className="text-xs font-sans font-medium">{c.label}</div>
+                      <div className="text-[10px] font-mono opacity-75">{c.sub}</div>
+                    </Button>
                   );
                 })}
               </div>
 
               {/* Custom Lat/Lon toggle */}
               <div className="pt-1">
-                <button
+                <Button
+                  variant="link"
+                  size="sm"
                   onClick={() => setIsCustomMode(!isCustomMode)}
-                  className="text-xs font-mono text-[#5B574F] hover:text-terracotta underline"
+                  className="text-xs"
                 >
-                  {isCustomMode ? '← Back to standard reference cities' : '+ Custom Latitude / Longitude Coordinates'}
-                </button>
+                  {isCustomMode ? 'Back to standard reference cities' : 'Custom latitude / longitude coordinates'}
+                </Button>
 
                 {isCustomMode && (
-                  <form onSubmit={handleApplyCustom} className="mt-3 p-3 bg-[#EAE5DA] rounded-sm space-y-2 text-xs">
+                  <form onSubmit={handleApplyCustom} className="mt-3 p-3 bg-[#EAE5DA] rounded-sm space-y-2.5 text-xs">
+                    <div>
+                      <label htmlFor="custom-station-name" className="font-sans text-xs text-[#5B574F]">
+                        Station name
+                      </label>
+                      <input
+                        id="custom-station-name"
+                        type="text"
+                        value={customName}
+                        onChange={(e) => setCustomName(e.target.value)}
+                        className="w-full mt-1 p-1.5 bg-[#FAF8F4] border border-[#D8D2C5] rounded-sm font-sans text-xs"
+                        placeholder="e.g. Jaipur Rooftop"
+                      />
+                    </div>
                     <div className="grid grid-cols-2 gap-2">
                       <div>
-                        <span className="font-mono text-[11px] text-[#5B574F]">Latitude (°N)</span>
+                        <label htmlFor="custom-lat" className="font-sans text-xs text-[#5B574F]">
+                          Latitude (-90 to 90)
+                        </label>
                         <input
+                          id="custom-lat"
                           type="number"
                           step="0.01"
+                          min="-90"
+                          max="90"
                           value={customLat}
                           onChange={(e) => setCustomLat(e.target.value)}
                           className="w-full mt-1 p-1.5 bg-[#FAF8F4] border border-[#D8D2C5] rounded-sm font-mono text-xs"
@@ -162,10 +206,15 @@ export function ContextSheet({
                         />
                       </div>
                       <div>
-                        <span className="font-mono text-[11px] text-[#5B574F]">Longitude (°E)</span>
+                        <label htmlFor="custom-lon" className="font-sans text-xs text-[#5B574F]">
+                          Longitude (-180 to 180)
+                        </label>
                         <input
+                          id="custom-lon"
                           type="number"
                           step="0.01"
+                          min="-180"
+                          max="180"
                           value={customLon}
                           onChange={(e) => setCustomLon(e.target.value)}
                           className="w-full mt-1 p-1.5 bg-[#FAF8F4] border border-[#D8D2C5] rounded-sm font-mono text-xs"
@@ -174,12 +223,10 @@ export function ContextSheet({
                         />
                       </div>
                     </div>
-                    <button
-                      type="submit"
-                      className="w-full py-1.5 bg-terracotta text-white rounded-sm font-sans font-medium hover:bg-terracotta-hover transition-colors"
-                    >
-                      Apply Coordinates
-                    </button>
+                    {coordError && <p className="text-xs text-[#B83227]">{coordError}</p>}
+                    <Button type="submit" variant="secondary" size="sm" fullWidth>
+                      Apply coordinates
+                    </Button>
                   </form>
                 )}
               </div>
@@ -187,31 +234,30 @@ export function ContextSheet({
 
             {/* Food Preparation Dish Target */}
             <div className="space-y-2">
-              <label className="text-xs font-mono uppercase tracking-wider text-[#5B574F] flex items-center gap-1.5">
-                <Utensils className="w-3.5 h-3.5 text-terracotta" /> Target Dish Profile
+              <label className="text-xs font-sans font-medium text-[#5B574F] flex items-center gap-1.5">
+                <Utensils className="w-3.5 h-3.5 text-terracotta" /> Target dish profile
               </label>
               <div className="grid grid-cols-2 gap-2">
                 {DISH_OPTIONS.map((d) => {
                   const isSel = selectedDish === d.id;
                   return (
-                    <button
+                    <Button
                       key={d.id}
+                      variant="tile"
+                      selected={isSel}
+                      aria-pressed={isSel}
                       onClick={() => {
                         setSelectedDish(d.id);
                         setFoodMassKg(d.mass);
                       }}
-                      className={`p-2.5 text-left border rounded-sm transition-all ${
-                        isSel
-                          ? 'border-terracotta bg-terracotta-subtle text-terracotta font-medium shadow-sm'
-                          : 'border-[#D8D2C5] bg-[#FAF8F4] hover:bg-[#EAE5DA] text-[#171614]'
-                      }`}
+                      className="p-2.5 gap-1"
                     >
-                      <div className="flex justify-between items-center">
+                      <div className="flex justify-between items-center w-full">
                         <span className="text-xs font-sans font-medium">{d.name}</span>
-                        <span className="text-[10px] font-mono px-1.5 py-0.5 bg-black/5 rounded-full">{d.duration}m</span>
+                        <span className="text-[10px] font-mono px-1.5 py-0.5 bg-black/5 rounded-sm">{d.duration}m</span>
                       </div>
-                      <div className="text-[10px] font-mono text-[#5B574F] mt-1">{d.mass} kg standard mass</div>
-                    </button>
+                      <div className="text-[10px] font-mono text-[#5B574F]">{d.mass} kg standard mass</div>
+                    </Button>
                   );
                 })}
               </div>
@@ -255,12 +301,9 @@ export function ContextSheet({
             </div>
 
             {/* Done button */}
-            <button
-              onClick={onClose}
-              className="w-full py-2.5 bg-terracotta hover:bg-terracotta-hover text-white text-xs font-sans font-medium rounded-sm transition-colors"
-            >
-              Update Telemetry
-            </button>
+            <Button variant="primary" size="md" fullWidth onClick={onClose}>
+              Update telemetry
+            </Button>
           </motion.div>
         </>
       )}

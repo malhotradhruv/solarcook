@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { ImpactSummaryResponse, MealRecord } from '../types/solarcook';
 import soundEngine from '../utils/soundEngine';
 import { downloadVivaReportPdf, downloadLedgerCsv } from '../api/client';
+import { Button } from '../components/Button';
 import { Plus, FileText, Download, Trash2, TreePine, Wind, Flame, Check } from 'lucide-react';
 
 interface ImpactViewProps {
@@ -89,11 +90,8 @@ export function ImpactView({
         {/* 1. Editorial Header & Primary Action */}
         <div className="flex flex-wrap items-end justify-between gap-6 border-b border-[#D8D2C5] pb-6">
           <div className="space-y-1">
-            <div className="text-[11px] font-mono uppercase tracking-[0.12em] text-[#5B574F]">
-              Clean Kitchen Air &amp; Climate Quantification
-            </div>
-            <h1 className="font-serif text-[clamp(2.0rem,3.6vw,3.4rem)] text-[#171614] tracking-tight">
-              Biomass Displaced &amp; Indoor Air Quality
+            <h1 className="font-serif text-[clamp(2.0rem,3.4vw,3.1rem)] text-[#171614] tracking-[-0.02em] font-normal">
+              Biomass displaced and indoor air quality
             </h1>
             <p className="text-sm font-sans text-[#5B574F] max-w-xl">
               Linking delivered solar thermal energy (Q = m·Cₚ·ΔT) to traditional three-stone biomass displacement
@@ -101,32 +99,37 @@ export function ImpactView({
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
-            <button
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              variant="primary"
+              size="sm"
+              loading={isLogging}
               onClick={handleLogClick}
               disabled={isLogging}
-              className="flex items-center gap-2 px-5 py-2.5 bg-[#C84B1F] hover:bg-[#B53F16] text-white rounded-full font-sans text-xs font-medium transition-all shadow-sm hover:shadow cursor-pointer"
             >
-              {isLogging ? <Check className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
-              <span>+ Log Current Solar Meal</span>
-            </button>
+              {!isLogging && <Plus className="w-3.5 h-3.5 shrink-0" />}
+              <span>{isLogging ? 'Logging meal…' : 'Log current solar meal'}</span>
+            </Button>
 
-            <button
+            <Button
+              variant="secondary"
+              size="sm"
+              loading={exportLoading}
               onClick={handleExportPdf}
               disabled={exportLoading}
-              className="flex items-center gap-1.5 px-4 py-2.5 bg-[#FAF8F4] border border-[#D8D2C5] hover:border-[#171614] text-[#171614] rounded-full text-xs font-sans font-medium transition-colors cursor-pointer"
             >
-              <FileText className="w-3.5 h-3.5 text-terracotta" />
-              <span>{exportLoading ? 'Generating...' : 'PDF Dossier'}</span>
-            </button>
+              {!exportLoading && <FileText className="w-3.5 h-3.5 shrink-0" />}
+              <span>{exportLoading ? 'Generating…' : 'PDF dossier'}</span>
+            </Button>
 
-            <button
+            <Button
+              variant="secondary"
+              size="sm"
               onClick={handleExportCsv}
-              className="flex items-center gap-1.5 px-4 py-2.5 bg-[#FAF8F4] border border-[#D8D2C5] hover:border-[#171614] text-[#171614] rounded-full text-xs font-sans font-medium transition-colors cursor-pointer"
             >
-              <Download className="w-3.5 h-3.5 text-[#5B574F]" />
-              <span>CSV Ledger</span>
-            </button>
+              <Download className="w-3.5 h-3.5 shrink-0" />
+              <span>CSV ledger</span>
+            </Button>
           </div>
         </div>
 
@@ -142,12 +145,12 @@ export function ImpactView({
         <div className="grid grid-cols-1 md:grid-cols-3 border-y border-[#D8D2C5] py-8">
           {/* Metric 1: Firewood Saved */}
           <div className="pr-8 space-y-1">
-            <div className="text-[11px] font-mono text-[#5B574F] uppercase tracking-wider flex items-center gap-1.5">
-              <Flame className="w-3.5 h-3.5 text-terracotta" /> Firewood Displaced
+            <div className="text-xs font-sans text-[#5B574F] flex items-center gap-1.5">
+              <Flame className="w-3.5 h-3.5 text-terracotta" /> Firewood displaced
             </div>
-            <div className="font-serif text-4xl sm:text-5xl text-[#171614]">
+            <div className="font-serif text-4xl sm:text-5xl text-[#171614] tabular-nums">
               {(ledgerTotals.total_firewood_saved_kg ?? 0).toFixed(1)}{' '}
-              <span className="font-mono text-2xl font-light text-[#5B574F]">kg</span>
+              <span className="font-sans text-xl font-normal text-[#5B574F]">kg</span>
             </div>
             <p className="text-xs font-sans text-[#5B574F] pt-1">
               Solid biomass preserved across {(ledgerTotals.total_meals_logged ?? (ledgerTotals as any).total_meals_cooked ?? 0)} logged solar meals.
@@ -156,12 +159,12 @@ export function ImpactView({
 
           {/* Metric 2: CO2 Avoided */}
           <div className="px-0 md:px-8 border-t md:border-t-0 md:border-l border-[#D8D2C5] pt-6 md:pt-0 space-y-1">
-            <div className="text-[11px] font-mono text-[#5B574F] uppercase tracking-wider flex items-center gap-1.5">
-              <TreePine className="w-3.5 h-3.5 text-emerald" /> Greenhouse Gases Avoided
+            <div className="text-xs font-sans text-[#5B574F] flex items-center gap-1.5">
+              <TreePine className="w-3.5 h-3.5 text-emerald" /> Greenhouse gases avoided
             </div>
-            <div className="font-serif text-4xl sm:text-5xl text-emerald">
+            <div className="font-serif text-4xl sm:text-5xl text-emerald tabular-nums">
               {(ledgerTotals.total_co2_avoided_kg ?? 0).toFixed(1)}{' '}
-              <span className="font-mono text-2xl font-light text-[#5B574F]">kg CO₂</span>
+              <span className="font-sans text-xl font-normal text-[#5B574F]">kg CO₂</span>
             </div>
             <p className="text-xs font-sans text-[#5B574F] pt-1">
               Equivalent to the annual carbon sequestration of {(((ledgerTotals as any).trees_equivalent ?? ((ledgerTotals.total_co2_avoided_kg ?? 0) / 20.0)) ?? 0).toFixed(1)} mature trees.
@@ -170,12 +173,12 @@ export function ImpactView({
 
           {/* Metric 3: Indoor PM2.5 */}
           <div className="pl-0 md:pl-8 border-t md:border-t-0 md:border-l border-[#D8D2C5] pt-6 md:pt-0 space-y-1">
-            <div className="text-[11px] font-mono text-[#5B574F] uppercase tracking-wider flex items-center gap-1.5">
-              <Wind className="w-3.5 h-3.5 text-ochre" /> Indoor Air Quality Spared
+            <div className="text-xs font-sans text-[#5B574F] flex items-center gap-1.5">
+              <Wind className="w-3.5 h-3.5 text-ochre" /> Indoor air quality spared
             </div>
-            <div className="font-serif text-4xl sm:text-5xl text-[#171614]">
+            <div className="font-serif text-4xl sm:text-5xl text-[#171614] tabular-nums">
               {(ledgerTotals.total_pm25_avoided_g ?? 0).toFixed(0)}{' '}
-              <span className="font-mono text-2xl font-light text-[#5B574F]">g PM₂.₅</span>
+              <span className="font-sans text-xl font-normal text-[#5B574F]">g PM₂.₅</span>
             </div>
             <p className="text-xs font-sans text-[#5B574F] pt-1">
               Spared {(((ledgerTotals as any).who_clean_air_days ?? ((ledgerTotals.total_pm25_avoided_g ?? 0) / 2.5)) ?? 0).toFixed(0)} WHO clean kitchen air exposure limits.
@@ -187,8 +190,8 @@ export function ImpactView({
         <div className="p-6 sm:p-8 bg-[#EAE5DA] rounded-sm border border-[#D8D2C5] space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
-              <div className="text-[11px] font-mono uppercase tracking-wider text-[#5B574F]">Community Scaling Studio</div>
-              <h3 className="font-serif text-2xl text-[#171614] mt-0.5">Annualized Cohort Climate Impact</h3>
+              <h3 className="font-serif text-2xl text-[#171614] font-normal">Annualized cohort climate impact</h3>
+              <p className="text-xs font-sans text-[#5B574F] mt-0.5">Community scaling studio (1 to 1,000 households)</p>
             </div>
             <div className="flex items-center gap-2">
               <span className="font-mono text-2xl font-semibold text-terracotta">{communityHouseholds}</span>
@@ -219,35 +222,35 @@ export function ImpactView({
           {/* 4 Annualized Projections */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 pt-4 border-t border-[#D8D2C5]">
             <div className="p-4 bg-[#FAF8F4] border border-[#D8D2C5] rounded-sm">
-              <div className="text-[10px] font-mono uppercase text-[#5B574F]">Firewood Preserved / yr</div>
-              <div className="font-mono text-2xl font-semibold text-[#171614] mt-1">
+              <div className="text-xs font-sans text-[#5B574F]">Firewood preserved / yr</div>
+              <div className="font-mono text-2xl font-medium text-[#171614] mt-1 tabular-nums">
                 {(communityProj.annual_firewood_saved_tonnes ?? 0).toFixed(1)} t
               </div>
-              <div className="text-[10px] font-mono text-[#5B574F] mt-0.5">730 kg/household</div>
+              <div className="text-xs font-sans text-[#5B574F] mt-0.5 tabular-nums">730 kg per household</div>
             </div>
 
             <div className="p-4 bg-[#FAF8F4] border border-[#D8D2C5] rounded-sm">
-              <div className="text-[10px] font-mono uppercase text-[#5B574F]">CO₂ Avoided / yr</div>
-              <div className="font-mono text-2xl font-semibold text-emerald mt-1">
+              <div className="text-xs font-sans text-[#5B574F]">CO₂ avoided / yr</div>
+              <div className="font-mono text-2xl font-medium text-emerald mt-1 tabular-nums">
                 {(communityProj.annual_co2_avoided_tonnes ?? 0).toFixed(1)} t
               </div>
-              <div className="text-[10px] font-mono text-[#5B574F] mt-0.5">1.65 kg CO₂/kg wood</div>
+              <div className="text-xs font-sans text-[#5B574F] mt-0.5 tabular-nums">1.65 kg CO₂ per kg wood</div>
             </div>
 
             <div className="p-4 bg-[#FAF8F4] border border-[#D8D2C5] rounded-sm">
-              <div className="text-[10px] font-mono uppercase text-[#5B574F]">Trees Preserved / yr</div>
-              <div className="font-mono text-2xl font-semibold text-terracotta mt-1">
+              <div className="text-xs font-sans text-[#5B574F]">Trees preserved / yr</div>
+              <div className="font-mono text-2xl font-medium text-terracotta mt-1 tabular-nums">
                 {(((communityProj as any).annual_trees_equivalent ?? (communityProj as any).annual_mature_trees_preserved ?? 0)).toLocaleString()}
               </div>
-              <div className="text-[10px] font-mono text-[#5B574F] mt-0.5">Mature tree equivalent</div>
+              <div className="text-xs font-sans text-[#5B574F] mt-0.5">Mature tree equivalent</div>
             </div>
 
             <div className="p-4 bg-[#FAF8F4] border border-[#D8D2C5] rounded-sm">
-              <div className="text-[10px] font-mono uppercase text-[#5B574F]">Smoke-Free Kitchens / yr</div>
-              <div className="font-mono text-2xl font-semibold text-[#171614] mt-1">
+              <div className="text-xs font-sans text-[#5B574F]">Smoke-free kitchens / yr</div>
+              <div className="font-mono text-2xl font-medium text-[#171614] mt-1 tabular-nums">
                 {(((communityProj as any).smoke_free_kitchen_hours ?? (communityProj as any).annual_clean_kitchen_hours ?? 0)).toLocaleString()} h
               </div>
-              <div className="text-[10px] font-mono text-[#5B574F] mt-0.5">Zero toxic indoor haze</div>
+              <div className="text-xs font-sans text-[#5B574F] mt-0.5">Zero indoor smoke hours</div>
             </div>
           </div>
         </div>
@@ -265,16 +268,16 @@ export function ImpactView({
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs font-mono border-collapse">
+            <table className="w-full text-left text-xs border-collapse">
               <thead>
-                <tr className="border-b border-[#D8D2C5] text-[#5B574F] uppercase tracking-wider text-[10px]">
-                  <th className="py-3 px-3">#ID</th>
+                <tr className="border-b border-[#D8D2C5] text-[#5B574F] font-sans font-medium text-xs">
+                  <th className="py-3 px-3">ID</th>
                   <th className="py-3 px-3">Timestamp</th>
-                  <th className="py-3 px-3">Location &amp; Dish</th>
+                  <th className="py-3 px-3">Location and dish</th>
                   <th className="py-3 px-3 text-right">Mass (kg)</th>
                   <th className="py-3 px-3 text-right">Peak (°C)</th>
-                  <th className="py-3 px-3 text-right">Firewood Saved</th>
-                  <th className="py-3 px-3 text-right">CO₂ Avoided</th>
+                  <th className="py-3 px-3 text-right">Firewood saved</th>
+                  <th className="py-3 px-3 text-right">CO₂ avoided</th>
                   <th className="py-3 px-3 text-right">Actions</th>
                 </tr>
               </thead>
@@ -282,7 +285,7 @@ export function ImpactView({
                 {meals.length === 0 ? (
                   <tr>
                     <td colSpan={8} className="py-8 text-center text-[#5B574F] font-sans italic">
-                      No meals logged yet. Click "+ Log Current Solar Meal" to record session into SQLite.
+                      No meals logged yet. Click &ldquo;Log current solar meal&rdquo; to record session into SQLite.
                     </td>
                   </tr>
                 ) : (
@@ -300,16 +303,17 @@ export function ImpactView({
                       <td className="py-3 px-3 text-right text-emerald font-semibold">{(m.firewood_saved_kg ?? 0).toFixed(2)} kg</td>
                       <td className="py-3 px-3 text-right">{(m.co2_avoided_kg ?? 0).toFixed(2)} kg</td>
                       <td className="py-3 px-3 text-right">
-                        <button
+                        <Button
+                          variant="danger"
+                          className="sc-btn--icon"
                           onClick={() => {
                             soundEngine.playClick();
                             onDeleteMeal(m.id);
                           }}
                           aria-label={`Delete meal #${m.id}`}
-                          className="p-1 text-[#5B574F] hover:text-crimson hover:bg-crimson/10 rounded-sm transition-colors cursor-pointer"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
-                        </button>
+                        </Button>
                       </td>
                     </tr>
                   ))

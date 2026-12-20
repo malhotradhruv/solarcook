@@ -52,6 +52,8 @@ function AppContent() {
     sandboxTelemetry,
     weeklyPlanner,
     loading,
+    simLoading,
+    weeklyLoading,
     error,
     logSuccessMessage,
     handleLogMeal,
@@ -75,27 +77,24 @@ function AppContent() {
     });
     lenisRef.current = lenis;
 
-    // Connect Lenis to ScrollTrigger
+    // Connect Lenis to ScrollTrigger via GSAP ticker (avoids leaked RAF loops)
     lenis.on('scroll', ScrollTrigger.update);
 
-    function raf(time) {
-      lenis.raf(time);
-      requestAnimationFrame(raf);
-    }
-    const reqId = requestAnimationFrame(raf);
+    const updateTicker = (time) => {
+      lenis.raf(time * 1000);
+    };
+    gsap.ticker.add(updateTicker);
+    gsap.ticker.lagSmoothing(0);
 
     return () => {
-      cancelAnimationFrame(reqId);
+      gsap.ticker.remove(updateTicker);
       lenis.destroy();
       lenisRef.current = null;
     };
   }, []);
 
-  // Reset scroll to top and kill stale ScrollTriggers on route navigation
+  // Reset scroll to top and refresh ScrollTrigger on route navigation
   useEffect(() => {
-    // Kill stale triggers and pin-spacers
-    ScrollTrigger.getAll().forEach((st) => st.kill());
-
     if (lenisRef.current) {
       lenisRef.current.scrollTo(0, { immediate: true });
     } else {
@@ -176,10 +175,14 @@ function AppContent() {
                       setSelectedCity={setSelectedCity}
                       selectedDish={selectedDish}
                       setSelectedDish={setSelectedDish}
+                      setFoodMassKg={setFoodMassKg}
                       simulateCloudDrop={simulateCloudDrop}
                       setSimulateCloudDrop={setSimulateCloudDrop}
+                      selectedDate={selectedDate}
                       onSelectDate={setSelectedDate}
                       customCoords={customCoords}
+                      setCustomCoords={setCustomCoords}
+                      simLoading={simLoading}
                     />
                   </motion.div>
                 }

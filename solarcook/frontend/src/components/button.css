@@ -1,0 +1,549 @@
+/* Hallmark · component: button · genre: editorial · theme: solstice-atelier · states: 8 · contrast: pass · v2.0.0 */
+/* Architectural instrument button system — crisp 2px corners, hairline borders, zero pill bloat. */
+
+.sc-btn {
+  --btn-bg: transparent;
+  --btn-bg-hover: var(--color-paper-2);
+  --btn-bg-active: var(--color-paper-2);
+  --btn-fg: var(--color-ink);
+  --btn-fg-hover: var(--color-ink);
+  --btn-border: transparent;
+  --btn-border-hover: var(--color-rule-strong);
+  --btn-ring: var(--color-focus);
+  --btn-height: 44px;
+  --btn-pad-x: var(--space-lg);
+  --btn-font-size: 0.875rem;
+  --btn-font-weight: 500;
+  --btn-radius: var(--radius-btn);
+  --btn-gap: var(--space-xs);
+
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--btn-gap);
+  min-height: var(--btn-height);
+  padding: 0 var(--btn-pad-x);
+  border: 1px solid var(--btn-border);
+  border-radius: var(--btn-radius);
+  background-color: var(--btn-bg);
+  color: var(--btn-fg);
+  font-family: var(--font-body);
+  font-size: var(--btn-font-size);
+  font-weight: var(--btn-font-weight);
+  line-height: 1;
+  letter-spacing: 0;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  user-select: none;
+  vertical-align: middle;
+  transition:
+    background-color var(--dur-short) var(--ease-out),
+    border-color var(--dur-short) var(--ease-out),
+    color var(--dur-short) var(--ease-out),
+    transform var(--dur-micro) var(--ease-out);
+}
+
+/* Dark surface context (Kiln Charcoal / Thermal Lab / Viva Bar) */
+.sc-btn--dark,
+[data-surface="dark"] .sc-btn {
+  --btn-bg-hover: var(--color-paper-dark-2);
+  --btn-bg-active: var(--color-paper-dark-3);
+  --btn-fg: var(--color-ink-dark);
+  --btn-fg-hover: var(--color-ink-dark);
+  --btn-border-hover: var(--color-rule-dark-strong);
+}
+
+/* Sizes: 2 heights (44px marketing / primary, 36px compact app control with 44px hit target) */
+.sc-btn--sm {
+  --btn-height: 36px;
+  --btn-pad-x: var(--space-sm);
+  --btn-font-size: 0.8125rem;
+}
+
+.sc-btn--sm::before,
+.sc-btn--icon::before {
+  content: "";
+  position: absolute;
+  inset: -4px;
+}
+
+.sc-btn--md {
+  --btn-height: 44px;
+  --btn-pad-x: var(--space-lg);
+  --btn-font-size: 0.875rem;
+}
+
+.sc-btn--full {
+  width: 100%;
+}
+
+/* Variant: Primary (Terracotta — single primary action per view/dialog) */
+.sc-btn--primary {
+  --btn-bg: var(--color-accent);
+  --btn-bg-hover: var(--color-accent-hover);
+  --btn-bg-active: var(--color-accent-active);
+  --btn-fg: var(--color-accent-ink);
+  --btn-fg-hover: var(--color-accent-ink);
+  --btn-border: var(--color-accent);
+  --btn-border-hover: var(--color-accent-hover);
+}
+
+/* Variant: Ink (Obsidian fill on light, Linen fill on dark — grounded editorial closing CTA) */
+.sc-btn--ink {
+  --btn-bg: var(--color-ink);
+  --btn-bg-hover: var(--color-ink-hover);
+  --btn-bg-active: var(--color-ink-active);
+  --btn-fg: var(--color-paper);
+  --btn-fg-hover: var(--color-paper);
+  --btn-border: var(--color-ink);
+  --btn-border-hover: var(--color-ink-hover);
+}
+
+.sc-btn--ink.sc-btn--dark,
+[data-surface="dark"] .sc-btn--ink {
+  --btn-bg: var(--color-ink-dark);
+  --btn-bg-hover: var(--color-paper-3);
+  --btn-bg-active: var(--color-paper-2);
+  --btn-fg: var(--color-ink);
+  --btn-fg-hover: var(--color-ink);
+  --btn-border: var(--color-ink-dark);
+  --btn-border-hover: var(--color-paper-3);
+}
+
+/* Variant: Secondary (Crisp hairline outline on paper surface) */
+.sc-btn--secondary {
+  --btn-bg: var(--color-paper-3);
+  --btn-bg-hover: var(--color-paper-2);
+  --btn-bg-active: var(--color-rule);
+  --btn-fg: var(--color-ink);
+  --btn-fg-hover: var(--color-ink);
+  --btn-border: var(--color-rule);
+  --btn-border-hover: var(--color-ink);
+}
+
+.sc-btn--secondary.sc-btn--dark,
+[data-surface="dark"] .sc-btn--secondary {
+  --btn-bg: var(--color-paper-dark-2);
+  --btn-bg-hover: var(--color-paper-dark-3);
+  --btn-bg-active: var(--color-rule-dark);
+  --btn-fg: var(--color-ink-dark);
+  --btn-fg-hover: var(--color-ink-dark);
+  --btn-border: var(--color-rule-dark);
+  --btn-border-hover: var(--color-ink-dark-2);
+}
+
+.sc-btn--secondary.is-selected,
+.sc-btn--secondary[aria-pressed="true"] {
+  --btn-bg: var(--color-accent-subtle);
+  --btn-fg: var(--color-accent);
+  --btn-fg-hover: var(--color-accent-hover);
+  --btn-border: var(--color-accent);
+  --btn-border-hover: var(--color-accent-hover);
+}
+
+/* Variant: Quiet / Ghost (Typographic, unbordered at rest) */
+.sc-btn--quiet {
+  --btn-bg: transparent;
+  --btn-bg-hover: var(--color-paper-2);
+  --btn-bg-active: var(--color-rule);
+  --btn-fg: var(--color-ink-2);
+  --btn-fg-hover: var(--color-ink);
+  --btn-border: transparent;
+  --btn-border-hover: transparent;
+  --btn-pad-x: var(--space-sm);
+}
+
+.sc-btn--quiet.sc-btn--dark,
+[data-surface="dark"] .sc-btn--quiet {
+  --btn-bg-hover: var(--color-paper-dark-2);
+  --btn-bg-active: var(--color-paper-dark-3);
+  --btn-fg: var(--color-ink-dark-2);
+  --btn-fg-hover: var(--color-ink-dark);
+}
+
+/* Variant: Link (Inline typographic action with crisp hairline rule under) */
+.sc-btn--link {
+  --btn-bg: transparent;
+  --btn-bg-hover: transparent;
+  --btn-bg-active: transparent;
+  --btn-fg: var(--color-ink-2);
+  --btn-fg-hover: var(--color-accent);
+  --btn-border: transparent;
+  --btn-border-hover: transparent;
+  --btn-height: 36px;
+  --btn-pad-x: 0px;
+  text-decoration: underline;
+  text-decoration-color: var(--color-rule-strong);
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
+}
+
+.sc-btn--link:hover,
+.sc-btn--link.is-hover {
+  text-decoration-color: currentColor;
+}
+
+/* Variant: Icon (Square instrument control — crisp 2px corners, never puffy circle) */
+.sc-btn--icon {
+  --btn-height: 36px;
+  --btn-pad-x: 0px;
+  width: 36px;
+  min-width: 36px;
+  --btn-bg: var(--color-paper-3);
+  --btn-bg-hover: var(--color-paper-2);
+  --btn-bg-active: var(--color-rule);
+  --btn-fg: var(--color-ink-2);
+  --btn-fg-hover: var(--color-ink);
+  --btn-border: var(--color-rule);
+  --btn-border-hover: var(--color-ink);
+}
+
+.sc-btn--icon.sc-btn--dark,
+[data-surface="dark"] .sc-btn--icon {
+  --btn-bg: var(--color-paper-dark-2);
+  --btn-bg-hover: var(--color-paper-dark-3);
+  --btn-bg-active: var(--color-rule-dark);
+  --btn-fg: var(--color-ink-dark-2);
+  --btn-fg-hover: var(--color-ink-dark);
+  --btn-border: var(--color-rule-dark);
+  --btn-border-hover: var(--color-ink-dark-2);
+}
+
+.sc-btn--icon.sc-btn--quiet {
+  --btn-bg: transparent;
+  --btn-border: transparent;
+  --btn-border-hover: transparent;
+}
+
+.sc-btn--icon[aria-pressed="true"] {
+  --btn-bg: var(--color-accent-subtle);
+  --btn-bg-hover: var(--color-paper-2);
+  --btn-fg: var(--color-accent);
+  --btn-fg-hover: var(--color-accent-hover);
+  --btn-border: var(--color-accent);
+  --btn-border-hover: var(--color-accent-hover);
+}
+
+.sc-btn--icon.sc-btn--dark[aria-pressed="true"],
+[data-surface="dark"] .sc-btn--icon[aria-pressed="true"] {
+  --btn-bg: var(--color-accent-subtle);
+  --btn-bg-hover: var(--color-paper-dark-3);
+  --btn-fg: var(--color-ink-dark);
+  --btn-fg-hover: var(--color-ink-dark);
+  --btn-border: var(--color-accent);
+  --btn-border-hover: var(--color-focus);
+}
+
+.sc-btn--icon.is-selected {
+  --btn-bg: var(--color-accent);
+  --btn-bg-hover: var(--color-accent-hover);
+  --btn-fg: var(--color-accent-ink);
+  --btn-fg-hover: var(--color-accent-ink);
+  --btn-border: var(--color-accent);
+  --btn-border-hover: var(--color-accent-hover);
+}
+
+/* Variant: Danger (Quiet ghost at rest; error cue on hover/focus/active only) */
+.sc-btn--danger {
+  --btn-bg: transparent;
+  --btn-bg-hover: var(--color-error-subtle);
+  --btn-bg-active: var(--color-error-subtle);
+  --btn-fg: var(--color-ink-2);
+  --btn-fg-hover: var(--color-error);
+  --btn-border: transparent;
+  --btn-border-hover: var(--color-error);
+}
+
+.sc-btn--danger.sc-btn--icon {
+  width: 32px;
+  min-width: 32px;
+  --btn-height: 32px;
+}
+
+.sc-btn--danger.sc-btn--icon::before {
+  inset: -6px;
+}
+
+/* Variant: Segmented control group & button (flat architectural bar) */
+.sc-seg-group {
+  display: inline-flex;
+  align-items: stretch;
+  padding: var(--space-3xs);
+  gap: var(--space-3xs);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-btn);
+  background-color: var(--color-paper-2);
+}
+
+[data-surface="dark"] .sc-seg-group {
+  border-color: var(--color-rule-dark);
+  background-color: var(--color-paper-dark-2);
+  color: var(--color-ink-dark);
+}
+
+.sc-btn--seg {
+  --btn-height: 30px;
+  --btn-pad-x: var(--space-sm);
+  --btn-font-size: 0.75rem;
+  --btn-bg: transparent;
+  --btn-bg-hover: color-mix(in oklch, var(--color-paper-3) 60%, transparent);
+  --btn-bg-active: var(--color-paper-3);
+  --btn-fg: var(--color-ink-2);
+  --btn-fg-hover: var(--color-ink);
+  --btn-border: transparent;
+  --btn-border-hover: transparent;
+}
+
+.sc-btn--seg.is-selected,
+.sc-btn--seg[aria-pressed="true"] {
+  --btn-bg: var(--color-paper-3);
+  --btn-bg-hover: var(--color-paper-3);
+  --btn-fg: var(--color-ink);
+  --btn-fg-hover: var(--color-ink);
+  --btn-border: var(--color-rule);
+  --btn-border-hover: var(--color-rule-strong);
+  font-weight: 600;
+}
+
+.sc-btn--seg.sc-btn--dark,
+[data-surface="dark"] .sc-btn--seg {
+  --btn-fg: var(--color-ink-dark-2);
+  --btn-fg-hover: var(--color-ink-dark);
+  --btn-bg-hover: var(--color-paper-dark-3);
+}
+
+.sc-btn--seg.sc-btn--dark.is-selected,
+.sc-btn--seg.sc-btn--dark[aria-pressed="true"],
+[data-surface="dark"] .sc-btn--seg.is-selected,
+[data-surface="dark"] .sc-btn--seg[aria-pressed="true"] {
+  --btn-bg: var(--color-paper-dark);
+  --btn-fg: var(--color-ink-dark);
+  --btn-border: var(--color-rule-dark-strong);
+}
+
+/* Variant: Serif underline tab */
+.sc-btn--tab {
+  --btn-bg: transparent;
+  --btn-bg-hover: transparent;
+  --btn-bg-active: transparent;
+  --btn-fg: var(--color-ink-2);
+  --btn-fg-hover: var(--color-ink);
+  --btn-border: transparent;
+  --btn-border-hover: transparent;
+  --btn-height: 44px;
+  --btn-pad-x: 0px;
+  --btn-radius: 0px;
+  border-bottom: 2px solid transparent;
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 2vw, 1.5rem);
+  font-weight: 400;
+}
+
+.sc-btn--tab.is-selected,
+.sc-btn--tab[aria-selected="true"] {
+  --btn-fg: var(--color-ink);
+  border-bottom-color: var(--color-accent);
+}
+
+/* Variant: Selectable tile (city preset, dish card, diurnal hour, 7-day forecast) */
+.sc-btn--tile {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  text-align: left;
+  white-space: normal;
+  min-height: auto;
+  padding: var(--space-xs) var(--space-sm);
+  --btn-bg: var(--color-paper-3);
+  --btn-bg-hover: var(--color-paper-2);
+  --btn-bg-active: var(--color-paper-2);
+  --btn-fg: var(--color-ink);
+  --btn-fg-hover: var(--color-ink);
+  --btn-border: var(--color-rule);
+  --btn-border-hover: var(--color-ink-2);
+}
+
+.sc-btn--tile.is-selected,
+.sc-btn--tile[aria-pressed="true"] {
+  --btn-bg: var(--color-accent-subtle);
+  --btn-bg-hover: var(--color-accent-subtle);
+  --btn-fg: var(--color-ink);
+  --btn-border: var(--color-accent);
+  --btn-border-hover: var(--color-accent-hover);
+}
+
+/* Variant: Monospace step numeral button (Overview dissection & Viva presenter) */
+.sc-btn--step {
+  --btn-height: 32px;
+  --btn-pad-x: var(--space-sm);
+  --btn-font-size: 0.75rem;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  --btn-bg: var(--color-paper-3);
+  --btn-bg-hover: var(--color-paper-2);
+  --btn-bg-active: var(--color-rule);
+  --btn-fg: var(--color-ink-2);
+  --btn-fg-hover: var(--color-ink);
+  --btn-border: var(--color-rule);
+  --btn-border-hover: var(--color-ink);
+}
+
+.sc-btn--step.is-selected,
+.sc-btn--step[aria-pressed="true"] {
+  --btn-bg: var(--color-accent);
+  --btn-bg-hover: var(--color-accent-hover);
+  --btn-fg: var(--color-accent-ink);
+  --btn-fg-hover: var(--color-accent-ink);
+  --btn-border: var(--color-accent);
+  --btn-border-hover: var(--color-accent-hover);
+}
+
+.sc-btn--step.sc-btn--dark,
+[data-surface="dark"] .sc-btn--step {
+  --btn-bg: var(--color-paper-dark-2);
+  --btn-bg-hover: var(--color-paper-dark-3);
+  --btn-fg: var(--color-ink-dark-2);
+  --btn-fg-hover: var(--color-ink-dark);
+  --btn-border: var(--color-rule-dark);
+  --btn-border-hover: var(--color-rule-dark-strong);
+}
+
+.sc-btn--step.sc-btn--dark.is-selected,
+[data-surface="dark"] .sc-btn--step.is-selected,
+[data-surface="dark"] .sc-btn--step[aria-pressed="true"] {
+  --btn-bg: var(--color-paper-3);
+  --btn-bg-hover: var(--color-paper-3);
+  --btn-fg: var(--color-ink);
+  --btn-fg-hover: var(--color-ink);
+  --btn-border: var(--color-paper-3);
+  --btn-border-hover: var(--color-paper-3);
+}
+
+.sc-btn--step.is-complete {
+  --btn-fg: var(--color-success-dark);
+  --btn-border: var(--color-rule-dark-strong);
+}
+
+/* ── Eight Interactive States ───────────────────────────────────────── */
+
+/* 2. Hover (one signal: colour/border step; guarded for pointer devices) */
+@media (hover: hover) {
+  .sc-btn:hover:not(:disabled):not([aria-disabled="true"]):not([aria-busy="true"]) {
+    background-color: var(--btn-bg-hover);
+    border-color: var(--btn-border-hover);
+    color: var(--btn-fg-hover);
+  }
+}
+
+.sc-btn.is-hover {
+  background-color: var(--btn-bg-hover);
+  border-color: var(--btn-border-hover);
+  color: var(--btn-fg-hover);
+}
+
+/* 3. Focus-visible (instant, zero transition) */
+.sc-btn:focus-visible,
+.sc-btn.is-focus {
+  outline: 2px solid var(--btn-ring);
+  outline-offset: 2px;
+}
+
+/* 4. Active (tactile 1px mechanical detent) */
+.sc-btn:active:not(:disabled):not([aria-disabled="true"]),
+.sc-btn.is-active {
+  background-color: var(--btn-bg-active);
+  transform: translateY(1px);
+}
+
+/* 5. Disabled (all three channels: opacity 0.55, cursor not-allowed, native disabled / aria-disabled) */
+.sc-btn:disabled,
+.sc-btn[aria-disabled="true"],
+.sc-btn.is-disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+  pointer-events: none;
+}
+
+/* 6. Loading (inline spinner, label stays readable, width locked) */
+.sc-btn[aria-busy="true"],
+.sc-btn.is-loading {
+  cursor: progress;
+}
+
+.sc-btn__spinner {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  border: 1.5px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: sc-btn-spin 650ms linear infinite;
+}
+
+@keyframes sc-btn-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* 7. Error state */
+.sc-btn[data-state="error"],
+.sc-btn.is-error {
+  --btn-bg: var(--color-error-subtle);
+  --btn-bg-hover: var(--color-error-subtle);
+  --btn-fg: var(--color-error);
+  --btn-fg-hover: var(--color-error);
+  --btn-border: var(--color-error);
+  --btn-border-hover: var(--color-error);
+}
+
+.sc-btn--dark[data-state="error"],
+.sc-btn--dark.is-error,
+[data-surface="dark"] .sc-btn[data-state="error"],
+[data-surface="dark"] .sc-btn.is-error {
+  --btn-fg: var(--color-error-dark);
+  --btn-fg-hover: var(--color-error-dark);
+  --btn-border: var(--color-error-dark);
+  --btn-border-hover: var(--color-error-dark);
+}
+
+/* 8. Success state */
+.sc-btn[data-state="success"],
+.sc-btn.is-success {
+  --btn-bg: var(--color-success-subtle);
+  --btn-bg-hover: var(--color-success-subtle);
+  --btn-fg: var(--color-success);
+  --btn-fg-hover: var(--color-success);
+  --btn-border: var(--color-success);
+  --btn-border-hover: var(--color-success);
+}
+
+.sc-btn--dark[data-state="success"],
+.sc-btn--dark.is-success,
+[data-surface="dark"] .sc-btn[data-state="success"],
+[data-surface="dark"] .sc-btn.is-success {
+  --btn-fg: var(--color-success-dark);
+  --btn-fg-hover: var(--color-success-dark);
+  --btn-border: var(--color-success-dark);
+  --btn-border-hover: var(--color-success-dark);
+}
+
+/* Reduced motion fallback */
+@media (prefers-reduced-motion: reduce) {
+  .sc-btn {
+    transition: background-color var(--dur-short) linear, border-color var(--dur-short) linear, color var(--dur-short) linear;
+  }
+
+  .sc-btn:active,
+  .sc-btn.is-active {
+    transform: none;
+  }
+
+  .sc-btn__spinner {
+    animation-duration: 1800ms;
+  }
+}

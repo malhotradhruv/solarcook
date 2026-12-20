@@ -152,7 +152,7 @@ export function ThermalCurveCanvas({
     ctx.lineWidth = 1;
     ctx.strokeStyle = 'rgba(216, 210, 197, 0.14)'; // hairline rule
     ctx.fillStyle = '#9C968B'; // Ash Taupe
-    ctx.font = '10px "JetBrains Mono", monospace';
+    ctx.font = '10px "IBM Plex Mono", monospace';
     ctx.textAlign = 'right';
     ctx.textBaseline = 'middle';
 
@@ -177,7 +177,7 @@ export function ThermalCurveCanvas({
 
     ctx.fillStyle = '#34A87B';
     ctx.textAlign = 'right';
-    ctx.font = '10px "DM Sans", sans-serif';
+    ctx.font = '10px "IBM Plex Sans", sans-serif';
     ctx.fillText('100°C SAFE THRESHOLD', padLeft + plotW, y100 - 8);
 
     // Vertical time ticks: 09:00 to 17:00

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ThermalCurveCanvas } from '../components/ThermalCurveCanvas';
 import { SandboxDrawer } from '../components/SandboxDrawer';
+import { Button } from '../components/Button';
 import {
   ThermalSimulationResponse,
   BenchmarkComparisonResponse,
@@ -59,46 +60,45 @@ export function ThermalLabView({
         {/* 1. Header Strip */}
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#2D2A26] pb-6">
           <div>
-            <div className="text-[11px] font-mono uppercase tracking-[0.12em] text-[#9C968B]">
-              Figure 7 Thermodynamic Proof &amp; Transient Solver
-            </div>
-            <h1 className="font-serif text-[clamp(2.0rem,3.4vw,3.2rem)] text-[#F2EFE8] tracking-tight mt-1">
-              Thermal Performance &amp; Efficiency
+            <h1 className="font-serif text-[clamp(2.0rem,3.4vw,3.0rem)] text-[#F2EFE8] tracking-[-0.02em] font-normal">
+              Thermal performance and efficiency
             </h1>
-            <p className="text-xs sm:text-sm font-sans text-[#9C968B] max-w-xl mt-1">
+            <p className="text-sm font-sans text-[#9C968B] max-w-xl mt-1">
               Dual-oven comparison validating sensible heat storage and double-glazing against the Silva et al. (2025)
               benchmark dataset.
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3" data-surface="dark">
             {/* Silva Benchmark Toggle */}
-            <button
+            <Button
+              variant="secondary"
+              size="sm"
+              surface="dark"
+              selected={useReferenceBenchmark}
+              aria-pressed={useReferenceBenchmark}
               onClick={() => {
                 soundEngine.playClick();
                 setUseReferenceBenchmark(!useReferenceBenchmark);
               }}
-              className={`flex items-center gap-2 px-3.5 py-2 rounded-full text-xs font-sans border transition-all ${
-                useReferenceBenchmark
-                  ? 'bg-terracotta border-terracotta text-white font-medium shadow-sm'
-                  : 'bg-[#1D1B18] border-[#2D2A26] text-[#9C968B] hover:text-[#F2EFE8]'
-              }`}
             >
-              <CheckCircle2 className="w-3.5 h-3.5" />
-              <span>Silva Benchmark (Viseu 40°N)</span>
-            </button>
+              <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+              <span>Silva benchmark (Viseu 40°N)</span>
+            </Button>
 
             {/* Adjust Parameters (η Sandbox) Drawer Trigger */}
-            <button
+            <Button
+              variant="primary"
+              size="sm"
+              surface="dark"
               onClick={() => {
                 soundEngine.playClick();
                 setIsSandboxOpen(true);
               }}
-              className="flex items-center gap-2 px-4 py-2 bg-terracotta hover:bg-terracotta-hover text-white rounded-full text-xs font-sans font-medium transition-colors shadow-sm"
             >
-              <Sliders className="w-3.5 h-3.5" />
-              <span>Adjust Parameters (η Sandbox)</span>
-            </button>
+              <Sliders className="w-3.5 h-3.5 shrink-0" />
+              <span>Adjust parameters</span>
+            </Button>
           </div>
         </div>
 
@@ -106,8 +106,8 @@ export function ThermalLabView({
         <div className="p-6 bg-[#1D1B18] border border-[#2D2A26] rounded-sm space-y-2">
           <ThermalCurveCanvas
             series={series}
-            windowStart={mealSchedule?.recommended_window_start || '11:15'}
-            windowEnd={mealSchedule?.recommended_window_end || '12:45'}
+            windowStart={mealSchedule?.best_window?.start_time || ''}
+            windowEnd={mealSchedule?.best_window?.end_time || ''}
             height={460}
           />
         </div>
@@ -116,55 +116,55 @@ export function ThermalLabView({
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 pt-4 border-t border-[#2D2A26]">
           {/* Metric 1: Peak Stagnation Temp */}
           <div className="space-y-2 pr-4 border-r-0 lg:border-r border-[#2D2A26]">
-            <div className="text-[11px] font-mono uppercase tracking-wider text-[#9C968B]">01 // Peak Temperature</div>
+            <div className="text-xs font-sans text-[#9C968B]">Peak temperature</div>
             <div className="flex items-baseline gap-2">
-              <span className="font-mono text-3xl font-semibold text-[#F2EFE8]">{optPeak.toFixed(0)}°C</span>
-              <span className="font-mono text-sm text-[#9C968B]">vs {convPeak.toFixed(0)}°C</span>
+              <span className="font-mono text-3xl font-medium text-[#F2EFE8] tabular-nums">{optPeak.toFixed(0)}°C</span>
+              <span className="font-sans text-sm text-[#9C968B] tabular-nums">vs {convPeak.toFixed(0)}°C</span>
             </div>
             {/* Visual Indicator Bar */}
             <div className="h-1.5 w-full bg-[#1D1B18] rounded-full overflow-hidden flex">
               <div style={{ width: `${(optPeak / 200) * 100}%` }} className="bg-terracotta h-full" />
             </div>
-            <div className="text-[10px] font-mono text-[#9C968B]">+30°C thermal margin over conventional</div>
+            <div className="text-xs font-sans text-[#9C968B]">+30°C thermal margin over conventional</div>
           </div>
 
           {/* Metric 2: Thermal Stability Band */}
           <div className="space-y-2 pr-4 border-r-0 lg:border-r border-[#2D2A26]">
-            <div className="text-[11px] font-mono uppercase tracking-wider text-[#9C968B]">02 // Thermal Stability</div>
+            <div className="text-xs font-sans text-[#9C968B]">Thermal stability</div>
             <div className="flex items-baseline gap-2">
-              <span className="font-mono text-3xl font-semibold text-terracotta">±3.0°C</span>
-              <span className="font-mono text-sm text-[#9C968B]">vs ±8.0°C</span>
+              <span className="font-mono text-3xl font-medium text-terracotta tabular-nums">±3.0°C</span>
+              <span className="font-sans text-sm text-[#9C968B] tabular-nums">vs ±8.0°C</span>
             </div>
             <div className="h-1.5 w-full bg-[#1D1B18] rounded-full overflow-hidden flex">
               <div style={{ width: '60%' }} className="bg-[#34A87B] h-full" />
             </div>
-            <div className="text-[10px] font-mono text-[#9C968B]">-40% fluctuation during cloud transits</div>
+            <div className="text-xs font-sans text-[#9C968B]">40% lower swing during cloud transits</div>
           </div>
 
           {/* Metric 3: Retention Above 100°C */}
           <div className="space-y-2 pr-4 border-r-0 lg:border-r border-[#2D2A26]">
-            <div className="text-[11px] font-mono uppercase tracking-wider text-[#9C968B]">03 // Retention &gt;100°C</div>
+            <div className="text-xs font-sans text-[#9C968B]">Retention above 100°C</div>
             <div className="flex items-baseline gap-2">
-              <span className="font-mono text-3xl font-semibold text-[#34A87B]">{optRetention.toFixed(1)} h</span>
-              <span className="font-mono text-sm text-[#9C968B]">vs {convRetention.toFixed(1)} h</span>
+              <span className="font-mono text-3xl font-medium text-[#34A87B] tabular-nums">{optRetention.toFixed(1)} h</span>
+              <span className="font-sans text-sm text-[#9C968B] tabular-nums">vs {convRetention.toFixed(1)} h</span>
             </div>
             <div className="h-1.5 w-full bg-[#1D1B18] rounded-full overflow-hidden flex">
               <div style={{ width: `${(optRetention / 4) * 100}%` }} className="bg-[#34A87B] h-full" />
             </div>
-            <div className="text-[10px] font-mono text-[#9C968B]">+1.7 hours extended sensible heat storage</div>
+            <div className="text-xs font-sans text-[#9C968B]">+1.7 hours extended sensible heat storage</div>
           </div>
 
           {/* Metric 4: Thermal Conversion Efficiency */}
           <div className="space-y-2">
-            <div className="text-[11px] font-mono uppercase tracking-wider text-[#9C968B]">04 // Efficiency η</div>
+            <div className="text-xs font-sans text-[#9C968B]">Efficiency η</div>
             <div className="flex items-baseline gap-2">
-              <span className="font-mono text-3xl font-semibold text-terracotta">{optEff.toFixed(0)}%</span>
-              <span className="font-mono text-sm text-[#9C968B]">vs {convEff.toFixed(0)}%</span>
+              <span className="font-mono text-3xl font-medium text-terracotta tabular-nums">{optEff.toFixed(0)}%</span>
+              <span className="font-sans text-sm text-[#9C968B] tabular-nums">vs {convEff.toFixed(0)}%</span>
             </div>
             <div className="h-1.5 w-full bg-[#1D1B18] rounded-full overflow-hidden flex">
               <div style={{ width: `${(optEff / 50) * 100}%` }} className="bg-terracotta h-full" />
             </div>
-            <div className="text-[10px] font-mono text-[#9C968B]">-30% conductive loss through 5 cm rock wool</div>
+            <div className="text-xs font-sans text-[#9C968B]">30% lower conductive loss via 5 cm rock wool</div>
           </div>
         </div>
       </div>
