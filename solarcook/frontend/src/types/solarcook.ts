@@ -4,25 +4,30 @@
  * Grounded in Silva et al. (2025)
  */
 
-export type FeasibilityStatus = 'GO' | 'CAUTION' | 'NO_GO';
+export type FeasibilityStatus = 'GO' | 'CAUTION' | 'NO-GO' | 'NO_GO';
 
 export interface TiltAdvisory {
   recommended_tilt_deg: number;
   latitude_deg: number;
   solar_declination_deg: number;
-  optimal_orientation: string;
-  notes: string;
+  azimuth_direction: string;
+  calibration_note: string;
+  optimal_orientation?: string;
+  notes?: string;
 }
 
 export interface HourlyWeatherPoint {
-  hour_str: string;
+  timestamp?: string;
+  hour_label?: string;
+  hour_str?: string;
   irradiance_wm2: number;
   ambient_temp_c: number;
   wind_speed_ms: number;
   cloud_cover_pct: number;
   solar_zenith_deg?: number;
   status: FeasibilityStatus;
-  status_reason: string;
+  advisory_reason?: string;
+  status_reason?: string;
 }
 
 export interface WeatherFeasibilityResponse {
@@ -67,17 +72,33 @@ export interface ThermalMetrics {
   cloud_transit_stability_advantage: string;
 }
 
+export interface CookWindow {
+  start_time: string;
+  end_time: string;
+  duration_min: number;
+  mean_temp_c: number;
+  min_temp_c: number;
+  max_temp_c: number;
+  stability_band_c: number;
+}
+
+export interface CloudSurvivalVerdict {
+  survives_cloud_drop: boolean;
+  verdict_badge: 'SURVIVES_PASSING_CLOUDS' | 'MARGINAL_BUFFER' | 'INSUFFICIENT_SOLAR_CHARGE';
+  min_temp_during_window_c: number;
+  thermal_buffer_margin_c: number;
+  explanation: string;
+}
+
 export interface MealSchedule {
-  dish_id: string;
+  is_cookable: boolean;
   dish_name: string;
-  required_duration_min: number;
-  recommended_window_start: string;
-  recommended_window_end: string;
-  predicted_completion_status: string;
-  mean_window_temp_c: number;
-  min_window_temp_c: number;
-  margin_above_safe_threshold_c: number;
-  cloud_drop_resilience: string;
+  dish_duration_min: number;
+  best_window: CookWindow | null;
+  earliest_valid_window: CookWindow | null;
+  closest_near_miss_window: CookWindow | null;
+  conventional_oven_succeeds: boolean;
+  cloud_survival_verdict: CloudSurvivalVerdict;
 }
 
 export interface ThermalSimulationResponse {
@@ -225,10 +246,15 @@ export interface CityComparisonItem {
   optimized_peak_temp_c: number;
   optimized_hours_above_100c: number;
   optimized_efficiency_pct: number;
+  best_window?: string | null;
+  survives_cloud_drop?: boolean;
+  hourly_temps?: number[];
 }
 
 export interface CityComparisonResponse {
-  dish_id: string;
-  dish_name: string;
+  selected_dish_id?: string;
+  selected_dish_name?: string;
+  simulate_cloud_drop?: boolean;
+  target_date?: string;
   cities: CityComparisonItem[];
 }
