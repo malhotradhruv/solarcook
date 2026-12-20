@@ -1,0 +1,1 @@
+"""SolarCook Pydantic schemas package."""

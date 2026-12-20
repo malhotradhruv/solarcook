@@ -1,0 +1,1 @@
+"""SolarCook API router package."""

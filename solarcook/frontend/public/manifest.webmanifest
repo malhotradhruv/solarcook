@@ -1,0 +1,20 @@
+{
+  "name": "SolarCook: Solar Cooking & Biomass Impact Planner",
+  "short_name": "SolarCook",
+  "description": "Weather-aware solar cooking decision-support and clean-cooking biomass impact planner calibrated to Silva et al. (2025).",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#07090E",
+  "theme_color": "#F59E0B",
+  "categories": ["utilities", "education", "weather"],
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+"""SolarCook domain services package."""

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <rect width="512" height="512" rx="128" fill="#07090E"/>
+  <circle cx="256" cy="256" r="110" fill="url(#sunGrad)"/>
+  <path d="M256 50v45M256 417v45M50 256h45M417 256h45M110 110l32 32M370 370l32 32M110 402l32-32M370 142l32-32" stroke="#F59E0B" stroke-width="28" stroke-linecap="round"/>
+  <defs>
+    <linearGradient id="sunGrad" x1="146" y1="146" x2="366" y2="366" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FBBF24"/>
+      <stop offset="1" stop-color="#EA580C"/>
+    </linearGradient>
+  </defs>
+</svg>

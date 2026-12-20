@@ -1,0 +1,44 @@
+services:
+  # ============================================================================
+  # 1. SolarCook Scientific Backend API (FastAPI + SQLite Persistence)
+  # ============================================================================
+  - type: web
+    name: solarcook-api
+    runtime: docker
+    dockerfilePath: backend/Dockerfile
+    dockerContext: backend
+    plan: starter
+    region: frankfurt
+    healthCheckPath: /api/health
+    disk:
+      name: solarcook-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: PORT
+        value: 8000
+      - key: SQLITE_DB_PATH
+        value: /var/data/meals.db
+      - key: ALLOWED_ORIGINS
+        value: "https://solarcook.vercel.app,http://localhost:5173,http://localhost:3000"
+
+  # ============================================================================
+  # 2. SolarCook Frontend Dashboard (React + Vite + Tailwind + Three.js)
+  # ============================================================================
+  - type: web
+    name: solarcook-frontend
+    runtime: static
+    buildCommand: cd frontend && npm install && npm run build
+    staticPublishPath: frontend/dist
+    plan: starter
+    region: frankfurt
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: VITE_API_BASE_URL
+        fromService:
+          type: web
+          name: solarcook-api
+          property: host
